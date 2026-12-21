@@ -36,6 +36,59 @@ const DEFAULT_SETTINGS = {
   addons: { extraLine: 2.5, rush: 40, nonEvm: 25, reaudit: 250, kyc: 290, kycEnabled: true }
 };
 
+const DEFAULT_CONTENT = {
+  hero: { title: 'Find the crack before an attacker does.', lead: 'ChainRampart audits smart contracts and crypto tokens line by line. Two researchers read every function, we verify every fix, and you get a public report your community can check.',
+    cta1: 'Request an audit', cta2: 'See a sample report', facts: ['Manual review, not a scanner printout', 'Fix review included', 'Public, verifiable reports'] },
+  services: { title: 'Every layer of your launch, reviewed by people', lead: 'Scanners catch the obvious. The bugs that drain treasuries live in business logic, so a human reads every line, and a second human checks the first.',
+    items: [
+      { icon: 'code', title: 'Smart contract audit', text: 'Line-by-line manual review of Solidity, Vyper, Rust and Move by two independent researchers, backed by fuzzing and invariant tests.', tag: 'From a single vault to a full protocol' },
+      { icon: 'coin', title: 'Token launch audit', text: 'Mint, tax, blacklist, pause and ownership functions checked for hidden risks before listing, with a plain-language summary for holders.', tag: 'ERC-20, BEP-20, SPL' },
+      { icon: 'check', title: 'Fix review', text: 'After you patch, we re-read every change, confirm each issue is closed and update the public report with the final commit.', tag: 'Included with every audit' },
+      { icon: 'web', title: 'dApp penetration test', text: 'Wallet connection flows, signing prompts, APIs and admin panels tested the way an attacker would approach them.', tag: 'Frontend and backend' },
+      { icon: 'key', title: 'Admin and key review', text: 'Multisig thresholds, timelocks, upgrade paths and privileged roles mapped so a single leaked key cannot drain the protocol.', tag: 'Governance and ops' },
+      { icon: 'eye', title: 'Post-launch watch', text: 'Alerts on suspicious admin calls, large outflows and oracle swings after deployment, so you hear about trouble first.', tag: 'Ongoing' }] },
+  sample: { title: 'A report your investors can actually read', lead: 'Each finding gets a severity, the exact lines, a proof of concept and a fix. After you patch, we re-review and mark every issue resolved, acknowledged or open, so nothing is hidden.' },
+  process: { title: 'From first message to public report', lead: 'A typical token audit closes in about a week; larger protocols are scoped individually. You always know which stage you are in.',
+    steps: [
+      { name: 'Scope', when: 'Day 0', text: 'Share the repo and docs. We return a fixed price, timeline and the exact commit we will audit.' },
+      { name: 'Review', when: 'Days 1–5', text: 'Two researchers read every line independently, write tests and try to break your assumptions.' },
+      { name: 'Findings', when: 'Day 5', text: 'A private draft with each issue, its severity, proof of concept and suggested fix, plus a call to walk through it.' },
+      { name: 'Fix review', when: 'Days 6–7', text: 'You patch, we verify every change and confirm nothing new slipped in.' },
+      { name: 'Publish', when: 'Day 7', text: 'The final report goes live in our registry with its ID and commit hash, ready to link from your site.' }] },
+  chains: { title: 'The chains your users are on', lead: 'From a simple ERC-20 to a lending protocol on an L2, we review the code that actually ships, including proxies, upgrades and admin keys.',
+    groups: [
+      { name: 'EVM', lang: 'Solidity · Vyper', items: ['Ethereum', 'Arbitrum', 'Base', 'BNB Chain', 'Polygon', 'Optimism', 'Avalanche'] },
+      { name: 'Solana', lang: 'Rust · Anchor', items: ['Programs', 'SPL tokens', 'Token-2022'] },
+      { name: 'Move', lang: 'Sui Move · Aptos Move', items: ['Sui', 'Aptos'] }],
+    formOptions: ['Ethereum', 'Arbitrum', 'BNB Chain', 'Base', 'Polygon', 'Solana', 'Sui / Aptos', 'Other'] },
+  packages: { title: 'Clear prices, priced for launch teams', lead: 'Every package is a manual review with fix verification and a public report. Founding-client prices apply to our first {slots} projects; you get a fixed quote before any work starts.',
+    terms: '50% to start, 50% when the final report is delivered. Prices in USD. Final quote may change if the code is unusually complex; you always confirm it before work starts.' },
+  verify: { title: 'Check that an audit is real', lead: 'Scam projects paste fake audit badges on their sites. Every ChainRampart report gets a public ID and the audited commit hash, so anyone can confirm the report came from us and covers the deployed code.' },
+  founding: { title: 'Now taking founding clients', text: 'ChainRampart is new, and we would rather say so than fake a logo wall. Our first projects get senior-researcher attention, priority scheduling and founding-client pricing.', button: 'Book a founding slot' },
+  faq: { title: 'Questions founders ask us', items: [
+    { q: 'Does an audit guarantee my contract cannot be hacked?', a: 'No auditor can promise that. An audit sharply reduces risk by finding the issues a skilled attacker would look for, and the fix review confirms they are closed. We recommend a bug bounty and monitoring after launch too.' },
+    { q: 'How is the price set?', a: 'Packages are priced by lines of code you deploy: {prices}. Heavy math, external integrations or a rush deadline can change the quote, and you confirm the final number before we start.' },
+    { q: 'Will the report be public?', a: 'Yes, once you approve it. Findings stay private until fixes are deployed, then the final report is published with its ID and commit hash.' },
+    { q: 'What do you need from us?', a: 'Repository access or verified contract addresses, the commit to audit, any docs or specs, and a contact who can answer questions during the review.' },
+    { q: 'Can you audit a contract that is already deployed?', a: 'Yes. We review the verified on-chain code and flag anything that needs an upgrade or migration.' },
+    { q: 'Do you list or promote tokens?', a: 'No. We review code and report what we find. An audit is not an endorsement or investment advice.' }] },
+  contact: { title: 'Tell us what you are shipping', lead: 'Share your repo or contract address. You get scope, timeline and a fixed price within 24 hours.' },
+  footer: { text: '© 2026 ChainRampart. An audit reduces risk; it does not guarantee code is free of bugs.' }
+};
+// Sanitise content against the shape of DEFAULT_CONTENT
+function cleanContent(def, v, isItem) {
+  if (Array.isArray(def)) {
+    if (!Array.isArray(v)) return isItem ? [] : def;
+    return v.slice(0, 40).map(x => typeof def[0] === 'string' ? str(x, 200) : cleanContent(def[0], x, true)).filter(x => typeof x === 'string' ? x : true);
+  }
+  if (def && typeof def === 'object') {
+    const o = {}, src = v && typeof v === 'object' ? v : {};
+    for (const k of Object.keys(def)) o[k] = k in src ? cleanContent(def[k], src[k], isItem) : (isItem ? cleanContent(def[k], undefined, true) : def[k]);
+    return o;
+  }
+  return typeof v === 'string' ? str(v, 3000) : isItem ? '' : def;
+}
+
 let db;
 function loadDb() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -43,6 +96,8 @@ function loadDb() {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch { db = {}; }
   db.requests ||= []; db.reports ||= []; db.settings = { ...DEFAULT_SETTINGS, ...(db.settings || {}) };
   db.secret ||= crypto.randomBytes(32).toString('hex');
+  db.content = cleanContent(DEFAULT_CONTENT, db.content || {});
+  for (const r of db.reports) { if (!Array.isArray(r.addresses)) r.addresses = r.address ? [r.address] : []; r.info ??= 0; r.summary ??= ''; }
   saveDb();
 }
 let saveTimer = null;
@@ -141,12 +196,16 @@ function cleanRequest(b) {
 }
 function cleanReport(b, old = {}) {
   const n = k => Math.max(0, parseInt(b[k] ?? old[k], 10) || 0);
+  let addr = b.addresses ?? old.addresses ?? (old.address ? [old.address] : []);
+  if (typeof addr === 'string') addr = addr.split(/[\s,]+/);
+  addr = [...new Set((Array.isArray(addr) ? addr : []).map(a => str(a, 120)).filter(a => /^[A-Za-z0-9:._-]{20,120}$/.test(a)))].slice(0, 30);
+  const pdf = str(b.pdfUrl ?? old.pdfUrl, 500);
   return {
     reportId: str(b.reportId ?? old.reportId, 40).toUpperCase(), project: str(b.project ?? old.project, 160),
-    chain: str(b.chain ?? old.chain, 60), commit: str(b.commit ?? old.commit, 80), address: str(b.address ?? old.address, 120).toLowerCase(),
-    date: str(b.date ?? old.date, 10), pdfUrl: /^(https?:\/\/|\/reports\/[\w-]+\.pdf$)/.test(str(b.pdfUrl ?? old.pdfUrl, 500)) ? str(b.pdfUrl ?? old.pdfUrl, 500) : '',
-    hash: str(b.hash ?? old.hash, 100), critical: n('critical'), high: n('high'), medium: n('medium'), low: n('low'),
-    published: Boolean(b.published ?? old.published)
+    chain: str(b.chain ?? old.chain, 60), commit: str(b.commit ?? old.commit, 80), addresses: addr, address: addr[0] ? addr[0].toLowerCase() : '',
+    date: str(b.date ?? old.date, 10), pdfUrl: /^(https?:\/\/|\/reports\/[\w-]+\.pdf$)/.test(pdf) ? pdf : '',
+    hash: str(b.hash ?? old.hash, 100), critical: n('critical'), high: n('high'), medium: n('medium'), low: n('low'), info: n('info'),
+    summary: str(b.summary ?? old.summary, 800), published: Boolean(b.published ?? old.published)
   };
 }
 function cleanSettings(b) {
@@ -174,7 +233,7 @@ const csvCell = v => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.te
 async function api(req, res, url) {
   const p = url.pathname, m = req.method;
 
-  if (p === '/api/settings' && m === 'GET') return send(res, 200, db.settings);
+  if (p === '/api/settings' && m === 'GET') return send(res, 200, { ...db.settings, content: db.content });
 
   if (p === '/api/requests' && m === 'POST') {
     if (limited('req:' + clientIp(req), 5, 600e3)) return send(res, 429, { error: 'Too many requests. Please try again later or email us.' });
@@ -192,10 +251,11 @@ async function api(req, res, url) {
     if (limited('vf:' + clientIp(req), 60, 60e3)) return send(res, 429, { error: 'Slow down' });
     const q = str(url.searchParams.get('q'), 120).toLowerCase();
     if (!q) return send(res, 400, { error: 'Missing query' });
-    const r = db.reports.find(x => x.published && (x.reportId.toLowerCase() === q || (x.address && x.address === q)));
-    if (!r) return send(res, 404, { found: false });
-    const { reportId, project, chain, commit, address, date, pdfUrl, hash, critical, high, medium, low } = r;
-    return send(res, 200, { found: true, report: { reportId, project, chain, commit, address, date, pdfUrl, hash, critical, high, medium, low } });
+    const r = db.reports.find(x => x.published && (x.reportId.toLowerCase() === q || (x.addresses || []).some(a => a.toLowerCase() === q)));
+    if (!r) return send(res, 200, { found: false });
+    const { reportId, project, chain, commit, addresses, date, pdfUrl, hash, critical, high, medium, low, info, summary } = r;
+    const matched = (addresses || []).find(a => a.toLowerCase() === q) || '';
+    return send(res, 200, { found: true, report: { reportId, project, chain, commit, addresses, matched, date, pdfUrl, hash, critical, high, medium, low, info, summary } });
   }
 
   // ----- admin -----
@@ -263,6 +323,9 @@ async function api(req, res, url) {
     }
   }
   if (p === '/api/admin/settings' && m === 'GET') return send(res, 200, db.settings);
+  if (p === '/api/admin/content' && m === 'GET') return send(res, 200, db.content);
+  if (p === '/api/admin/content' && m === 'PUT') { db.content = cleanContent(DEFAULT_CONTENT, await readBody(req, 256 * 1024)); save(); return send(res, 200, db.content); }
+  if (p === '/api/admin/content/defaults' && m === 'GET') return send(res, 200, DEFAULT_CONTENT);
   if (p === '/api/admin/settings' && m === 'PUT') { db.settings = cleanSettings(await readBody(req)); save(); return send(res, 200, db.settings); }
   return send(res, 404, { error: 'Not found' });
 }
@@ -285,6 +348,10 @@ function serveStatic(req, res, url) {
     if (err) return send(res, 404, 'Not found');
     const ext = path.extname(file);
     const h = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400' };
+    if (p === '/index.html') {
+      const j = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
+      buf = Buffer.from(buf.toString('utf8').replace('/*__C__*/', `C=${j(db.content)};`).replace('/*__S__*/', `S=${j(db.settings)};`));
+    }
     if (p === '/admin.html') { h['X-Robots-Tag'] = 'noindex'; }
     res.writeHead(200, { ...SEC_HEADERS, ...h }); res.end(buf);
   });

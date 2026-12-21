@@ -66,6 +66,7 @@ main{padding:28px clamp(16px,3vw,36px);display:grid;gap:22px;align-content:start
     <button data-tab="requests" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg>Requests<span class="badge hide" id="nbadge"></span></button>
     <button data-tab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m8 12 3 3 5-6"/></svg>Audit reports</button>
     <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg>Site settings</button>
+    <button data-tab="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><path d="m15 20 1-3 5-5 2 2-5 5z"/></svg>Site content</button>
     <div class="foot"><a href="/" target="_blank" rel="noopener">Open website ↗</a><span id="tgstate"></span><button id="logout" style="padding:8px 0;color:#c5d0ea">Sign out</button></div>
   </aside>
   <main>
@@ -101,7 +102,7 @@ tr.unread td:first-child{box-shadow:inset 3px 0 var(--blue)}
 <section id="t-reports" class="hide">
   <div class="head"><h1>Audit reports</h1><button class="btn" id="newrep">New report</button></div>
   <p class="mute" style="margin:6px 0 16px">Published reports appear in “Verify a report” on the website, searchable by report ID or contract address.</p>
-  <div class="card"><div class="scroll"><table><thead><tr><th>Report ID</th><th>Project</th><th>Chain</th><th>Date</th><th>Findings (C/H/M/L)</th><th>Status</th></tr></thead><tbody id="reprows"></tbody></table></div><div class="empty hide" id="repempty"><b>No reports yet</b>Add a report when an audit is finished and approved by the client.</div></div>
+  <div class="card"><div class="scroll"><table><thead><tr><th>Report ID</th><th>Project</th><th>Chain</th><th>Date</th><th>Findings (C/H/M/L/I)</th><th>Contracts</th><th>Status</th></tr></thead><tbody id="reprows"></tbody></table></div><div class="empty hide" id="repempty"><b>No reports yet</b>Add a report when an audit is finished and approved by the client.</div></div>
 </section>
 
 <style>
@@ -138,6 +139,31 @@ tr.unread td:first-child{box-shadow:inset 3px 0 var(--blue)}
   </div>
   <div class="panel" style="margin-top:18px"><h3>Packages</h3><p class="mute" style="margin:-6px 0 0;font-size:14px">Leave price or line limit empty for a custom-quote package. One feature per line.</p><div class="sgrid" id="pkgs"></div></div>
   <div class="savebar"><button class="btn" id="ssave">Save settings</button><span class="mute" id="smsg" aria-live="polite"></span></div>
+</section>
+
+<style>
+.ce{display:grid;gap:18px}
+.ce .panel h3{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ce .hint{font-size:13px;color:var(--mute);font-weight:400;margin-top:-6px}
+.ce textarea{min-height:84px}
+.item{border:1.5px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;background:#fbfcff}
+.item .ih{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+.item .ih span{margin-right:auto}
+.mini{border:1.5px solid var(--line);background:#fff;border-radius:8px;min-height:32px;min-width:34px;padding:0 9px;cursor:pointer;font-weight:700;color:var(--ink)}
+.mini:hover{border-color:var(--blue);color:var(--blue)}.mini.del:hover{border-color:#b42318;color:#b42318}
+.addb{justify-self:start}
+.icons{display:flex;flex-wrap:wrap;gap:6px}
+.icons button{border:1.5px solid var(--line);background:#fff;border-radius:10px;width:46px;height:46px;cursor:pointer;display:grid;place-items:center}
+.icons button.on{border-color:var(--blue);background:#eef4ff}
+.icons svg{width:26px;height:26px}
+.cnav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+</style>
+<section id="t-content" class="hide">
+  <div class="head"><h1>Site content</h1><a class="btn ghost" href="/" target="_blank" rel="noopener">Open website ↗</a></div>
+  <p class="mute" style="margin:6px 0 4px">Every heading, paragraph and list on the homepage. Add, remove or reorder items with the buttons. Changes go live when you save.</p>
+  <div class="cnav" id="cnav"></div>
+  <div class="ce" id="ce"></div>
+  <div class="savebar"><button class="btn" id="csave">Save content</button><button class="btn ghost" id="creset">Restore original text</button><span class="mute" id="cmsg" aria-live="polite"></span></div>
 </section>
 
   </main>
@@ -184,7 +210,7 @@ $('logout').onclick=async()=>{await fetch('/api/admin/logout',{method:'POST'});l
 
 // tabs
 document.querySelectorAll('aside [data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('aside [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
-  ['requests','reports','settings'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.tab));location.hash=b.dataset.tab});
+  ['requests','reports','settings','content'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.tab));location.hash=b.dataset.tab});
 
 // ----- requests -----
 function renderReq(){
@@ -222,7 +248,7 @@ function openReq(id){
 
 // ----- reports -----
 function renderRep(){
-  $('reprows').innerHTML=REP.map(r=>`<tr data-id="${esc(r.id)}"><td class="mono"><b>${esc(r.reportId)}</b></td><td>${esc(r.project)}</td><td>${esc(r.chain||'—')}</td><td>${esc(r.date||'—')}</td><td class="mono">${r.critical}/${r.high}/${r.medium}/${r.low}</td><td><span class="st ${r.published?'s-completed':'s-contacted'}">${r.published?'Published':'Draft'}</span></td></tr>`).join('');
+  $('reprows').innerHTML=REP.map(r=>`<tr data-id="${esc(r.id)}"><td class="mono"><b>${esc(r.reportId)}</b></td><td>${esc(r.project)}</td><td>${esc(r.chain||'—')}</td><td>${esc(r.date||'—')}</td><td class="mono">${r.critical}/${r.high}/${r.medium}/${r.low}/${r.info||0}</td><td>${(r.addresses||[]).length}</td><td><span class="st ${r.published?'s-completed':'s-contacted'}">${r.published?'Published':'Draft'}</span></td></tr>`).join('');
   $('repempty').classList.toggle('hide',REP.length>0);
 }
 $('reprows').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)openRep(REP.find(x=>x.id===tr.dataset.id))};
@@ -234,10 +260,11 @@ function openRep(r,suggest){
   <div class="two"><label>Report ID<input id="r-id" value="${isNew?esc(suggest):v('reportId')}"></label><label>Date<input id="r-date" type="date" value="${isNew?today:v('date')}"></label></div>
   <label>Project<input id="r-proj" value="${v('project')}"></label>
   <div class="two"><label>Chain<input id="r-chain" value="${v('chain')}" placeholder="Arbitrum"></label><label>Audited commit<input id="r-commit" class="mono" value="${v('commit')}"></label></div>
-  <label>Contract address<input id="r-addr" class="mono" value="${v('address')}" placeholder="0x…"></label>
+  <label>Contract addresses <span class="mute" style="font-weight:400">(one per line; searching any of them on the website shows this report)</span><textarea id="r-addr" class="mono" rows="4" placeholder="0x…">${esc(r?(r.addresses||[r.address].filter(Boolean)).join('\n'):'')}</textarea></label>
   <label>Report hash (sha256)<input id="r-hash" class="mono" value="${v('hash')}"></label>
   <label>Report PDF<span class="uprow"><input id="r-pdf" value="${v('pdfUrl')}" placeholder="Upload a PDF or paste a link"><button class="btn ghost" id="r-upbtn" type="button">Upload PDF</button></span><input type="file" id="r-file" accept="application/pdf,.pdf" hidden><small id="r-upinfo" class="muted">Upload fills in the link and the sha256 hash for you.</small></label>
-  <div class="two"><label>Critical<input id="r-c" type="number" min="0" value="${r?r.critical:0}"></label><label>High<input id="r-h" type="number" min="0" value="${r?r.high:0}"></label><label>Medium<input id="r-m" type="number" min="0" value="${r?r.medium:0}"></label><label>Low<input id="r-l" type="number" min="0" value="${r?r.low:0}"></label></div>
+  <div class="two"><label>Critical<input id="r-c" type="number" min="0" value="${r?r.critical:0}"></label><label>High<input id="r-h" type="number" min="0" value="${r?r.high:0}"></label><label>Medium<input id="r-m" type="number" min="0" value="${r?r.medium:0}"></label><label>Low<input id="r-l" type="number" min="0" value="${r?r.low:0}"></label><label>Info<input id="r-i" type="number" min="0" value="${r?r.info||0:0}"></label></div>
+  <label>Short summary <span class="mute" style="font-weight:400">(shown on the website under the verified result)</span><textarea id="r-sum" rows="3" maxlength="800">${v('summary')}</textarea></label>
   <div class="tog">Published (visible in Verify a report)<input type="checkbox" id="r-pub"${r&&r.published?' checked':''}></div>
   <div class="bar"><button class="btn" id="r-save">${isNew?'Add report':'Save'}</button>${isNew?'':'<button class="btn danger" id="r-del">Delete report</button>'}</div>`;
   $('ov').classList.remove('hide');$('dclose').onclick=closeDrawer;
@@ -248,7 +275,7 @@ function openRep(r,suggest){
       if(res.status===401){toast('Session expired, please log in again');return}if(!res.ok)throw new Error(j.error||'Upload failed');
       $('r-pdf').value=j.url;$('r-hash').value=j.hash;$('r-upinfo').textContent=`Uploaded ${f.name} (${(j.bytes/1024).toFixed(0)} KB). Link and hash filled in. Press ${isNew?'Add report':'Save'} to keep them.`;toast('PDF uploaded')}
     catch(x){toast(x.message)}finally{b.disabled=false;b.textContent='Upload PDF';$('r-file').value=''}};
-  $('r-save').onclick=async()=>{const body={reportId:$('r-id').value,date:$('r-date').value,project:$('r-proj').value,chain:$('r-chain').value,commit:$('r-commit').value,address:$('r-addr').value,hash:$('r-hash').value,pdfUrl:$('r-pdf').value,critical:$('r-c').value,high:$('r-h').value,medium:$('r-m').value,low:$('r-l').value,published:$('r-pub').checked};
+  $('r-save').onclick=async()=>{const body={reportId:$('r-id').value,date:$('r-date').value,project:$('r-proj').value,chain:$('r-chain').value,commit:$('r-commit').value,addresses:$('r-addr').value.split(/[\s,]+/).filter(Boolean),hash:$('r-hash').value,pdfUrl:$('r-pdf').value,critical:$('r-c').value,high:$('r-h').value,medium:$('r-m').value,low:$('r-l').value,info:$('r-i').value,summary:$('r-sum').value,published:$('r-pub').checked};
     try{if(isNew){REP.unshift(await call('/api/admin/reports',{method:'POST',body:JSON.stringify(body)}))}else{Object.assign(r,await call('/api/admin/reports/'+encodeURIComponent(r.id),{method:'PATCH',body:JSON.stringify(body)}))}renderRep();closeDrawer();toast('Saved')}catch(x){if(x.message!=='auth')toast(x.message)}};
   if(!isNew)$('r-del').onclick=async()=>{if(!await confirmBox('Delete this report?','It disappears from the website verification right away.'))return;try{await call('/api/admin/reports/'+encodeURIComponent(r.id),{method:'DELETE'});REP=REP.filter(x=>x.id!==r.id);renderRep();closeDrawer();toast('Deleted')}catch(x){if(x.message!=='auth')toast(x.message)}};
 }
@@ -271,11 +298,67 @@ $('ssave').onclick=async()=>{
   try{SET=await call('/api/admin/settings',{method:'PUT',body:JSON.stringify(body)});renderSet();$('smsg').textContent='Saved. Live on the website now.';toast('Settings saved')}catch(x){$('smsg').textContent=x.message==='auth'?'':x.message}
 };
 
+// ----- site content -----
+let CON=null,CDEF=null,cdirty=false;
+const ICONS={code:'<path d="M14 12 6 20l8 8M26 12l8 8-8 8M23 8l-6 24" stroke="#0c1630" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+coin:'<circle cx="20" cy="20" r="14" stroke="#0c1630" stroke-width="3" fill="none"/><path d="M20 11v18M15 15h7a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h7" stroke="#2563ff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+check:'<path d="M6 21l9 9L34 10" stroke="#0c1630" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+web:'<rect x="5" y="8" width="30" height="24" rx="3" stroke="#0c1630" stroke-width="3" fill="none"/><path d="M5 15h30" stroke="#0c1630" stroke-width="3"/><circle cx="20" cy="24" r="4" fill="#ff4d2e"/>',
+eye:'<path d="M3 20s6-11 17-11 17 11 17 11-6 11-17 11S3 20 3 20Z" stroke="#0c1630" stroke-width="3" fill="none"/><circle cx="20" cy="20" r="5" fill="#ff4d2e"/>',
+key:'<circle cx="13" cy="20" r="7" stroke="#0c1630" stroke-width="3" fill="none"/><path d="M20 20h15M30 20v6M35 20v5" stroke="#0c1630" stroke-width="3" stroke-linecap="round"/>',
+shield:'<path d="M20 4 33 9v10c0 8-6 14-13 17C13 33 7 27 7 19V9Z" stroke="#0c1630" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="m14 20 4 4 8-9" stroke="#2563ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+bug:'<ellipse cx="20" cy="22" rx="8" ry="11" stroke="#0c1630" stroke-width="3" fill="none"/><path d="M20 12v21M12 18H5M12 26H5M28 18h7M28 26h7M15 9l-3-4M25 9l3-4" stroke="#0c1630" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="3" fill="#ff4d2e"/>',
+chain:'<rect x="4" y="14" width="16" height="12" rx="6" stroke="#0c1630" stroke-width="3" fill="none"/><rect x="20" y="14" width="16" height="12" rx="6" stroke="#2563ff" stroke-width="3" fill="none"/>'};
+const T=(k,label,t='text',sub)=>({k,label,t,sub});
+const CSCHEMA=[
+ ['hero','Top of page (hero)',[T('title','Headline'),T('lead','Intro paragraph','area'),T('cta1','Main button'),T('cta2','Second button'),T('facts','Short points under the buttons (one per line)','lines')]],
+ ['services','Services',[T('title','Heading'),T('lead','Intro','area'),T('items','Service cards','list',[T('icon','Icon','icon'),T('title','Title'),T('text','Description','area'),T('tag','Small label at the bottom')])]],
+ ['sample','Sample report section',[T('title','Heading'),T('lead','Text','area')]],
+ ['process','How it works (process)',[T('title','Heading'),T('lead','Intro','area'),T('steps','Steps','list',[T('name','Step name'),T('when','When (e.g. Day 0)'),T('text','Description','area')])]],
+ ['chains','Chains',[T('title','Heading'),T('lead','Intro','area'),T('groups','Chain groups','list',[T('name','Group name (e.g. EVM)'),T('lang','Languages'),T('items','Chains (one per line)','lines')]),T('formOptions','Chain choices in the contact form (one per line)','lines')]],
+ ['packages','Packages section',[T('title','Heading'),T('lead','Intro — {slots} is replaced with the founding-slot number','area'),T('terms','Payment terms','area')]],
+ ['verify','Verify a report section',[T('title','Heading'),T('lead','Text','area')]],
+ ['founding','Founding clients banner',[T('title','Heading'),T('text','Text','area'),T('button','Button')]],
+ ['faq','FAQ',[T('title','Heading'),T('items','Questions','list',[T('q','Question'),T('a','Answer — {prices} is replaced with the package prices','area')])]],
+ ['contact','Contact section',[T('title','Heading'),T('lead','Text','area')]],
+ ['footer','Footer',[T('text','Footer text')]]
+];
+const LABEL={items:'Item',steps:'Step',groups:'Group'};
+function field(f,val,path){
+  const dp=`data-p="${esc(path)}"`;
+  if(f.t==='area')return `<label>${esc(f.label)}<textarea ${dp}>${esc(val)}</textarea></label>`;
+  if(f.t==='lines')return `<label>${esc(f.label)}<textarea ${dp} data-t="lines">${esc((val||[]).join('\n'))}</textarea></label>`;
+  if(f.t==='icon')return `<div><div style="font-weight:600;font-size:13.5px;margin-bottom:5px">${esc(f.label)}</div><div class="icons">${Object.keys(ICONS).map(k=>`<button type="button" title="${k}" class="${val===k?'on':''}" data-icon="${k}" ${dp}><svg viewBox="0 0 40 40">${ICONS[k]}</svg></button>`).join('')}</div></div>`;
+  if(f.t==='list'){const arr=val||[];return `<div style="display:grid;gap:10px"><div style="font-weight:600;font-size:14.5px">${esc(f.label)} <span class="mute" style="font-weight:400">(${arr.length})</span></div>${arr.map((it,i)=>`<div class="item"><div class="ih"><span>${LABEL[f.k]||'Item'} ${i+1}</span><button class="mini" type="button" title="Move up" data-act="up" ${dp} data-i="${i}"${i?'':' disabled'}>↑</button><button class="mini" type="button" title="Move down" data-act="down" ${dp} data-i="${i}"${i<arr.length-1?'':' disabled'}>↓</button><button class="mini del" type="button" title="Remove" data-act="del" ${dp} data-i="${i}">✕</button></div>${f.sub.map(sf=>field(sf,it[sf.k],path+'.'+i+'.'+sf.k)).join('')}</div>`).join('')}<button class="btn ghost addb" type="button" data-act="add" ${dp}>+ Add ${(LABEL[f.k]||'item').toLowerCase()}</button></div>`}
+  return `<label>${esc(f.label)}<input ${dp} value="${esc(val)}"></label>`;
+}
+const getP=(path)=>path.split('.').reduce((o,k)=>o[k],CON);
+function setP(path,v){const ks=path.split('.'),last=ks.pop();ks.reduce((o,k)=>o[k],CON)[last]=v}
+function renderCon(){
+  const y=scrollY;
+  $('cnav').innerHTML=CSCHEMA.map(([k,t])=>`<a class="chip" href="#c-${k}" style="text-decoration:none;color:inherit">${esc(t)}</a>`).join('');
+  $('ce').innerHTML=CSCHEMA.map(([k,t,fs])=>`<div class="panel" id="c-${k}"><h3>${esc(t)}</h3>${fs.map(f=>field(f,CON[k][f.k],k+'.'+f.k)).join('')}</div>`).join('');
+  scrollTo(0,y);
+}
+$('ce').addEventListener('input',e=>{const el=e.target.closest('[data-p]');if(!el||el.dataset.icon)return;setP(el.dataset.p,el.dataset.t==='lines'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value);cdirty=true;$('cmsg').textContent='Unsaved changes'});
+$('ce').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;
+  if(b.dataset.icon){setP(b.dataset.p,b.dataset.icon);b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cdirty=true;$('cmsg').textContent='Unsaved changes';return}
+  const arr=getP(b.dataset.p),i=+b.dataset.i,a=b.dataset.act;
+  if(a==='add'){const tpl=CSCHEMA.flatMap(s=>s[2].map(f=>[s[0]+'.'+f.k,f])).find(x=>x[0]===b.dataset.p)[1];const o={};tpl.sub.forEach(sf=>o[sf.k]=sf.t==='lines'?[]:sf.t==='icon'?'code':'');arr.push(o)}
+  if(a==='del')arr.splice(i,1);
+  if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+  if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+  cdirty=true;$('cmsg').textContent='Unsaved changes';renderCon();
+});
+$('csave').onclick=async()=>{$('cmsg').textContent='Saving…';try{CON=await call('/api/admin/content',{method:'PUT',body:JSON.stringify(CON)});cdirty=false;renderCon();$('cmsg').textContent='Saved. Live on the website now.';toast('Content saved')}catch(x){$('cmsg').textContent=x.message==='auth'?'':x.message}};
+$('creset').onclick=async()=>{if(!await confirmBox('Restore the original text?','All homepage text and lists go back to the original version. Nothing is saved until you press Save content.'))return;try{CDEF=CDEF||await call('/api/admin/content/defaults');CON=JSON.parse(JSON.stringify(CDEF));cdirty=true;renderCon();$('cmsg').textContent='Original text loaded. Press Save content to publish it.'}catch(x){if(x.message!=='auth')toast(x.message)}};
+addEventListener('beforeunload',e=>{if(cdirty){e.preventDefault();e.returnValue=''}});
+
 async function start(){
-  try{const me=await call('/api/admin/me');[REQ,REP,SET]=await Promise.all([call('/api/admin/requests'),call('/api/admin/reports'),call('/api/admin/settings')]);
+  try{const me=await call('/api/admin/me');[REQ,REP,SET,CON]=await Promise.all([call('/api/admin/requests'),call('/api/admin/reports'),call('/api/admin/settings'),call('/api/admin/content')]);
     $('login').classList.add('hide');$('app').classList.remove('hide');
     $('tgstate').textContent=me.telegram?'Telegram alerts: on':'Telegram alerts: off';
-    renderReq();renderRep();renderSet();
+    renderReq();renderRep();renderSet();renderCon();
     const t=location.hash.slice(1);const b=document.querySelector(`aside [data-tab="${t}"]`);if(b)b.click();
   }catch(x){if(x.message!=='auth')showLogin()}
 }

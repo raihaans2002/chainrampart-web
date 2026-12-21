@@ -80,13 +80,13 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 <header class="band hero" id="top">
   <div class="in">
     <div>
-      <h1>Find the crack before an attacker does.</h1>
-      <p class="lead">ChainRampart audits smart contracts and crypto tokens line by line. Two researchers read every function, we verify every fix, and you get a public report your community can check.</p>
+      <h1 data-c="hero.title">Find the crack before an attacker does.</h1>
+      <p class="lead" data-c="hero.lead">ChainRampart audits smart contracts and crypto tokens line by line. Two researchers read every function, we verify every fix, and you get a public report your community can check.</p>
       <div class="cta">
-        <a class="btn" href="#contact">Request an audit</a>
-        <a class="btn ghost" href="#sample">See a sample report</a>
+        <a class="btn" href="#contact" data-c="hero.cta1">Request an audit</a>
+        <a class="btn ghost" href="#sample" data-c="hero.cta2">See a sample report</a>
       </div>
-      <ul class="facts">
+      <ul class="facts" id="facts">
         <li>Manual review, not a scanner printout</li>
         <li>Fix review included</li>
         <li>Public, verifiable reports</li>
@@ -170,6 +170,7 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 <style>
 #services{background:var(--bg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2px;background:var(--line);border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-top:40px}
+.grid::after{content:"";background:var(--card);grid-column:auto/-1}
 .svc{background:var(--card);padding:28px 26px 30px;display:flex;flex-direction:column;gap:10px}
 .svc svg{width:40px;height:40px}
 .svc h3{font-size:21px;font-weight:700;margin-top:6px}
@@ -178,8 +179,8 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 </style>
 <section class="band" id="services">
   <div class="in">
-    <h2>Every layer of your launch, reviewed by people</h2>
-    <p class="lead">Scanners catch the obvious. The bugs that drain treasuries live in business logic, so a human reads every line, and a second human checks the first.</p>
+    <h2 data-c="services.title">Every layer of your launch, reviewed by people</h2>
+    <p class="lead" data-c="services.lead">Scanners catch the obvious. The bugs that drain treasuries live in business logic, so a human reads every line, and a second human checks the first.</p>
     <div class="grid" id="svcgrid"></div>
   </div>
 </section>
@@ -206,8 +207,8 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 <section class="band" id="sample">
   <div class="in">
     <div>
-      <h2>A report your investors can actually read</h2>
-      <p class="lead">Each finding gets a severity, the exact lines, a proof of concept and a fix. After you patch, we re-review and mark every issue resolved, acknowledged or open, so nothing is hidden.</p>
+      <h2 data-c="sample.title">A report your investors can actually read</h2>
+      <p class="lead" data-c="sample.lead">Each finding gets a severity, the exact lines, a proof of concept and a fix. After you patch, we re-review and mark every issue resolved, acknowledged or open, so nothing is hidden.</p>
       <div class="cta"><a class="btn" href="#contact">Get a quote</a></div>
     </div>
     <div>
@@ -223,7 +224,7 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 
 <style>
 #process{background:var(--bg2)}
-.track{margin-top:44px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.track{margin-top:44px;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:0}
 .step{position:relative;padding:0 18px 0 0}
 .step .bar{height:8px;background:var(--line);border-radius:4px;margin-bottom:22px;position:relative}
 .step .bar{background:linear-gradient(90deg,var(--blue),#9ec0ff)}.step .bar::after{content:"";position:absolute;left:0;top:-6px;width:20px;height:20px;border-radius:5px;transform:rotate(45deg);background:#fff;border:4px solid var(--blue)}
@@ -235,8 +236,8 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 </style>
 <section class="band" id="process">
   <div class="in">
-    <h2>From first message to public report</h2>
-    <p class="lead">A typical token audit closes in about a week; larger protocols are scoped individually. You always know which stage you are in.</p>
+    <h2 data-c="process.title">From first message to public report</h2>
+    <p class="lead" data-c="process.lead">A typical token audit closes in about a week; larger protocols are scoped individually. You always know which stage you are in.</p>
     <div class="track" id="track"></div>
   </div>
 </section>
@@ -254,8 +255,8 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 <section class="band" id="chains">
   <div class="in">
     <div>
-      <h2>The chains your users are on</h2>
-      <p class="lead">From a simple ERC-20 to a lending protocol on an L2, we review the code that actually ships, including proxies, upgrades and admin keys.</p>
+      <h2 data-c="chains.title">The chains your users are on</h2>
+      <p class="lead" data-c="chains.lead">From a simple ERC-20 to a lending protocol on an L2, we review the code that actually ships, including proxies, upgrades and admin keys.</p>
     </div>
     <div class="cols" id="eco"></div>
   </div>
@@ -286,7 +287,7 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 </style>
 <section class="band" id="packages">
   <div class="in">
-    <h2>Clear prices, priced for launch teams</h2>
+    <h2 data-c="packages.title">Clear prices, priced for launch teams</h2>
     <p class="lead">Every package is a manual review with fix verification and a public report. Founding-client prices apply to our first 25 projects; you get a fixed quote before any work starts.</p>
     <div class="pk" id="pk"></div>
     <div class="est">
@@ -304,7 +305,7 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
       </div>
     </div>
     <div class="adds" id="adds"></div>
-    <p class="terms">50% to start, 50% when the final report is delivered. Prices in USD. Final quote may change if the code is unusually complex; you always confirm it before work starts.</p>
+    <p class="terms" data-c="packages.terms">50% to start, 50% when the final report is delivered. Prices in USD. Final quote may change if the code is unusually complex; you always confirm it before work starts.</p>
   </div>
 </section>
 
@@ -323,8 +324,8 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
 <section class="band" id="verify">
   <div class="in">
     <div>
-      <h2>Check that an audit is real</h2>
-      <p class="lead">Scam projects paste fake audit badges on their sites. Every ChainRampart report gets a public ID and the audited commit hash, so anyone can confirm the report came from us and covers the deployed code.</p>
+      <h2 data-c="verify.title">Check that an audit is real</h2>
+      <p class="lead" data-c="verify.lead">Scam projects paste fake audit badges on their sites. Every ChainRampart report gets a public ID and the audited commit hash, so anyone can confirm the report came from us and covers the deployed code.</p>
     </div>
     <div class="vbox">
       <div class="vchain" aria-label="Report verification chain">
@@ -352,10 +353,10 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
 <section class="band" id="founding">
   <div class="in">
     <div>
-      <h2>Now taking founding clients</h2>
-      <p>ChainRampart is new, and we would rather say so than fake a logo wall. Our first projects get senior-researcher attention, priority scheduling and founding-client pricing.</p>
+      <h2 data-c="founding.title">Now taking founding clients</h2>
+      <p data-c="founding.text">ChainRampart is new, and we would rather say so than fake a logo wall. Our first projects get senior-researcher attention, priority scheduling and founding-client pricing.</p>
     </div>
-    <a class="btn" href="#contact">Book a founding slot</a>
+    <a class="btn" href="#contact" data-c="founding.button">Book a founding slot</a>
   </div>
 </section>
 
@@ -371,7 +372,7 @@ details p{color:var(--mute);padding:0 0 16px;max-width:64ch}
 </style>
 <section class="band" id="faq">
   <div class="in">
-    <h2>Questions founders ask us</h2>
+    <h2 data-c="faq.title">Questions founders ask us</h2>
     <div id="faqs"></div>
   </div>
 </section>
@@ -393,8 +394,8 @@ textarea{min-height:120px;resize:vertical}
 <section class="band" id="contact">
   <div class="in">
     <div>
-      <h2>Tell us what you are shipping</h2>
-      <p class="lead">Share your repo or contract address. You get scope, timeline and a fixed price within 24 hours.</p>
+      <h2 data-c="contact.title">Tell us what you are shipping</h2>
+      <p class="lead" data-c="contact.lead">Share your repo or contract address. You get scope, timeline and a fixed price within 24 hours.</p>
       <ul class="ways">
         <li><b>Email</b>hello@chainrampart.com</li>
         <li><b>Telegram</b>@chainrampart</li>
@@ -428,7 +429,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 </style>
 <footer class="band" style="padding-block:36px">
   <div class="in">
-    <span>© 2026 ChainRampart. An audit reduces risk; it does not guarantee code is free of bugs.</span>
+    <span data-c="footer.text">© 2026 ChainRampart. An audit reduces risk; it does not guarantee code is free of bugs.</span>
     <nav aria-label="Footer"><a href="#services">Services</a><a href="#packages">Packages</a><a href="#verify">Verify</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
   </div>
 </footer>
@@ -441,40 +442,45 @@ coin:'<circle cx="20" cy="20" r="14" stroke="var(--ink)" stroke-width="3" fill="
 check:'<path d="M6 21l9 9L34 10" stroke="var(--ink)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 web:'<rect x="5" y="8" width="30" height="24" rx="3" stroke="var(--ink)" stroke-width="3" fill="none"/><path d="M5 15h30" stroke="var(--ink)" stroke-width="3"/><circle cx="20" cy="24" r="4" fill="var(--red)"/>',
 eye:'<path d="M3 20s6-11 17-11 17 11 17 11-6 11-17 11S3 20 3 20Z" stroke="var(--ink)" stroke-width="3" fill="none"/><circle cx="20" cy="20" r="5" fill="var(--red)"/>',
+shield:'<path d="M20 4 33 9v10c0 8-6 14-13 17C13 33 7 27 7 19V9Z" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="m14 20 4 4 8-9" stroke="var(--blue)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+bug:'<ellipse cx="20" cy="22" rx="8" ry="11" stroke="var(--ink)" stroke-width="3" fill="none"/><path d="M20 12v21M12 18H5M12 26H5M28 18h7M28 26h7M15 9l-3-4M25 9l3-4" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="3" fill="var(--red)"/>',
+chain:'<rect x="4" y="14" width="16" height="12" rx="6" stroke="var(--ink)" stroke-width="3" fill="none"/><rect x="20" y="14" width="16" height="12" rx="6" stroke="var(--blue)" stroke-width="3" fill="none"/>',
 key:'<circle cx="13" cy="20" r="7" stroke="var(--ink)" stroke-width="3" fill="none"/><path d="M20 20h15M30 20v6M35 20v5" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>'
 };
-const svcs=[
-['code','Smart contract audit','Line-by-line manual review of Solidity, Vyper, Rust and Move by two independent researchers, backed by fuzzing and invariant tests.','From a single vault to a full protocol'],
-['coin','Token launch audit','Mint, tax, blacklist, pause and ownership functions checked for hidden risks before listing, with a plain-language summary for holders.','ERC-20, BEP-20, SPL'],
-['check','Fix review','After you patch, we re-read every change, confirm each issue is closed and update the public report with the final commit.','Included with every audit'],
-['web','dApp penetration test','Wallet connection flows, signing prompts, APIs and admin panels tested the way an attacker would approach them.','Frontend and backend'],
-['key','Admin and key review','Multisig thresholds, timelocks, upgrade paths and privileged roles mapped so a single leaked key cannot drain the protocol.','Governance and ops'],
-['eye','Post-launch watch','Alerts on suspicious admin calls, large outflows and oracle swings after deployment, so you hear about trouble first.','Ongoing']
-];
-document.getElementById('svcgrid').innerHTML=svcs.map(s=>`<div class="svc"><svg viewBox="0 0 40 40" aria-hidden="true">${ic[s[0]]}</svg><h3>${s[1]}</h3><p>${s[2]}</p><span class="tag">${s[3]}</span></div>`).join('');
-
+let C=null;/*__C__*/
+const svcHTML=s=>`<div class="svc"><svg viewBox="0 0 40 40" aria-hidden="true">${ic[s.icon]||ic.code}</svg><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>${s.tag?`<span class="tag">${esc(s.tag)}</span>`:''}</div>`;
 const sev=[['Critical',1,'#c9381f'],['High',2,'#e07b28'],['Medium',4,'#c9a227'],['Low',6,'var(--blue)'],['Informational',9,'var(--mute)']];
 document.getElementById('sev').innerHTML=sev.map(s=>`<div><span>${s[0]}</span><i><b style="width:${s[1]/9*100}%;background:${s[2]}"></b></i><em>${s[1]}</em></div>`).join('');
 const finds=[['Critical','#c9381f','Reentrancy in withdraw() lets a caller drain the pool','Resolved'],['High','#e07b28','Owner can mint unlimited tokens after launch','Resolved'],['High','#e07b28','Price oracle uses a single spot pool','Acknowledged'],['Medium','#c9a227','Missing slippage limit on swap()','Resolved']];
 document.getElementById('finds').innerHTML=finds.map(f=>`<li><span class="chip" style="background:${f[1]}">${f[0]}</span><span>${f[2]}</span><span class="st">${f[3]}</span></li>`).join('');
-
-const steps=[['Scope','Day 0','Share the repo and docs. We return a fixed price, timeline and the exact commit we will audit.'],['Review','Days 1–5','Two researchers read every line independently, write tests and try to break your assumptions.'],['Findings','Day 5','A private draft with each issue, its severity, proof of concept and suggested fix, plus a call to walk through it.'],['Fix review','Days 6–7','You patch, we verify every change and confirm nothing new slipped in.'],['Publish','Day 7','The final report goes live in our registry with its ID and commit hash, ready to link from your site.']];
-document.getElementById('track').innerHTML=steps.map(s=>`<div class="step"><div class="bar"></div><h3>${s[0]}</h3><div class="d">${s[1]}</div><p>${s[2]}</p></div>`).join('');
-
-const eco=[['EVM','Solidity · Vyper',['Ethereum','Arbitrum','Base','BNB Chain','Polygon','Optimism','Avalanche']],['Solana','Rust · Anchor',['Programs','SPL tokens','Token-2022']],['Move','Sui Move · Aptos Move',['Sui','Aptos']]];
-document.getElementById('eco').innerHTML=eco.map(e=>`<div class="eco"><h3>${e[0]}</h3><div class="lang">${e[1]}</div><ul>${e[2].map(c=>`<li>${c}</li>`).join('')}</ul></div>`).join('');
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 let S={contactEmail:'hello@chainrampart.com',telegram:'chainrampart',accepting:true,foundingBanner:true,foundingSlots:25,
 packages:[{name:'Token',for:'For token launches and presales',price:590,loc:300,days:'3–4 days',featured:false,features:['Manual line-by-line review','Mint, tax, blacklist and owner-risk summary','One free fix review','Public report and verification ID']},{name:'Standard',for:'For staking, vesting, presale, NFT and small DeFi',price:1190,loc:800,days:'5–7 days',featured:true,features:['Two-researcher manual review','Fuzzing and invariant tests','Walkthrough call on findings','Two fix reviews and public report']},{name:'Protocol',for:'For DEXs, lending, vaults and multi-contract systems',price:2990,loc:2000,days:'10–14 days',featured:false,features:['Senior research team','Architecture and economic attack review','Admin key, upgrade and oracle review','Unlimited fix reviews for 30 days']},{name:'Enterprise',for:'For bridges, L1/L2 and large codebases',price:null,loc:null,days:'Scoped per project',featured:false,features:['Dedicated team and timeline','Threat modelling workshop','Formal test suite hand-off','Post-launch support']}],
 addons:{extraLine:2.5,rush:40,nonEvm:25,reaudit:250,kyc:290,kycEnabled:true}};
+/*__S__*/
 const $=id=>document.getElementById(id);
 const calc=()=>{const tiers=S.packages.filter(p=>p.price!=null&&p.loc).sort((a,b)=>a.loc-b.loc);if(!tiers.length)return;
 const A=S.addons,l=Math.max(1,+$('e-loc').value||0),m=$('e-chain').value==='1'?1:1+A.nonEvm/100,r=$('e-rush').checked,ep=$('e-price'),en=$('e-note');
 const top=tiers[tiers.length-1];if(l>top.loc*1.3){ep.textContent='Custom quote';en.textContent='Large scope · we reply within 24 hours';return}
 const t=tiers.find(x=>l<=x.loc)||top;let v=t.price+Math.max(0,l-t.loc)*A.extraLine;v*=m;if(r)v*=1+A.rush/100;v=Math.ceil(v/10)*10;
 ep.textContent=fmt(v);en.textContent=`${t.name} package · ${r?'express, about half of '+t.days:'about '+t.days}${m>1?' · Solana/Move rate':''}`};
+function renderContent(){
+  if(!C)return;
+  const pl=S.packages.filter(p=>p.price!=null&&p.loc);
+  const prices=pl.map(p=>`${p.name} up to ${p.loc.toLocaleString('en-US')} lines for ${fmt(p.price)}`).join(', ');
+  const fill=t=>String(t??'').replace(/\{slots\}/g,S.foundingSlots).replace(/\{prices\}/g,prices);
+  document.querySelectorAll('[data-c]').forEach(el=>{const v=el.dataset.c.split('.').reduce((o,k)=>o&&o[k],C);if(typeof v==='string'&&v)el.textContent=fill(v)});
+  const pl2=document.querySelector('#packages .lead');if(pl2&&C.packages)pl2.textContent=fill(C.packages.lead);
+  $('facts').innerHTML=(C.hero.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('');
+  $('svcgrid').innerHTML=C.services.items.map(svcHTML).join('');
+  $('track').innerHTML=C.process.steps.map(s=>`<div class="step"><div class="bar"></div><h3>${esc(s.name)}</h3><div class="d">${esc(s.when)}</div><p>${esc(s.text)}</p></div>`).join('');
+  $('track').style.setProperty('--n',Math.max(1,C.process.steps.length));
+  $('eco').innerHTML=C.chains.groups.map(e=>`<div class="eco"><h3>${esc(e.name)}</h3><div class="lang">${esc(e.lang)}</div><ul>${(e.items||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('');
+  const sel=$('f-chain'),cur=sel.value;sel.innerHTML=(C.chains.formOptions.length?C.chains.formOptions:['Other']).map(o=>`<option>${esc(o)}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  $('faqs').innerHTML=C.faq.items.map((f,i)=>`<details${i?'':' open'}><summary>${esc(f.q)}</summary><p>${esc(fill(f.a))}</p></details>`).join('');
+}
 function apply(){
   const P=S.packages,A=S.addons;
   $('pk').innerHTML=P.map(p=>{const custom=p.price==null;return `<div class="p${p.featured?' hi':''}">${p.featured?'<span class="tag">Most chosen</span>':''}<h3>${esc(p.name)}</h3><p class="for">${esc(p.for)}</p><div class="price"><b>${custom?'Custom':fmt(p.price)}</b><span>${custom?'quote in 24 hours':'founding price'}</span></div><div class="meta"><span>${p.loc?'up to '+p.loc.toLocaleString('en-US')+' lines':'large codebases'}</span><span>${esc(p.days)}</span></div><ul>${p.features.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="btn${p.featured?'':' ghost'}" href="#contact">${custom?'Request a quote':'Book this audit'}</a></div>`}).join('');
@@ -482,24 +488,19 @@ function apply(){
   if(A.kycEnabled)adds.push(['Team KYC',`${fmt(A.kyc)} / member`,'Identity check and KYC badge']);
   $('adds').innerHTML=adds.map(a=>`<div><b>${a[0]} <span>${esc(a[1])}</span></b><p>${a[2]}</p></div>`).join('');
   $('e-chain').options[1].value=String(1+A.nonEvm/100);calc();
-  const pl=P.filter(p=>p.price!=null&&p.loc);const fq=document.querySelector('#faqs details:nth-child(2) p');
-  if(fq&&pl.length)fq.textContent='Packages are priced by lines of code you deploy: '+pl.map(p=>`${p.name} up to ${p.loc.toLocaleString('en-US')} lines for ${fmt(p.price)}`).join(', ')+'. Heavy math, external integrations or a rush deadline can change the quote, and you confirm the final number before we start.';
   document.querySelectorAll('.ways li')[0].lastChild.textContent=S.contactEmail;
   document.querySelectorAll('.ways li')[1].lastChild.textContent='@'+S.telegram;
   $('founding').style.display=S.foundingBanner?'':'none';
-  const lead=document.querySelector('#packages .lead');if(lead)lead.textContent=`Every package is a manual review with fix verification and a public report. Founding-client prices apply to our first ${S.foundingSlots} projects; you get a fixed quote before any work starts.`;
+  renderContent();
   if(!S.accepting){$('qform').querySelector('button[type=submit]').disabled=true;$('fmsg').textContent=`We are fully booked right now. Email ${S.contactEmail} to join the waitlist.`}
 }
 ['e-loc','e-chain','e-rush'].forEach(i=>$(i).addEventListener('input',calc));
-
-const faqs=[['Does an audit guarantee my contract cannot be hacked?','No auditor can promise that. An audit sharply reduces risk by finding the issues a skilled attacker would look for, and the fix review confirms they are closed. We recommend a bug bounty and monitoring after launch too.'],['How is the price set?','Packages are priced by lines of code you deploy: Token up to 300 lines for $590, Standard up to 800 lines for $1,190 and Protocol up to 2,000 lines for $2,990. Heavy math, external integrations or a rush deadline can change the quote, and you confirm the final number before we start.'],['Will the report be public?','Yes, once you approve it. Findings stay private until fixes are deployed, then the final report is published with its ID and commit hash.'],['What do you need from us?','Repository access or verified contract addresses, the commit to audit, any docs or specs, and a contact who can answer questions during the review.'],['Can you audit a contract that is already deployed?','Yes. We review the verified on-chain code and flag anything that needs an upgrade or migration.'],['Do you list or promote tokens?','No. We review code and report what we find. An audit is not an endorsement or investment advice.']];
-document.getElementById('faqs').innerHTML=faqs.map((f,i)=>`<details${i?'':' open'}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 
 const rid=$('rid'),vres=$('vres');
 const check=async()=>{const v=rid.value.trim();if(!v){vres.textContent='Enter a report ID or a contract address.';return}
 vres.textContent='Checking…';
 try{const r=await fetch('/api/verify?q='+encodeURIComponent(v));const j=await r.json();
-if(j.found){const x=j.report;vres.innerHTML=`<b style="color:#12a150">✓ Verified ChainRampart report ${esc(x.reportId)}</b><br>${esc(x.project)}${x.chain?' · '+esc(x.chain):''}${x.date?' · '+esc(x.date):''}<br>Findings: ${x.critical} critical, ${x.high} high, ${x.medium} medium, ${x.low} low${x.commit?`<br>Commit <span class="mono">${esc(x.commit)}</span>`:''}${x.pdfUrl?`<br><a href="${esc(x.pdfUrl)}" target="_blank" rel="noopener">Open the full report</a>`:''}`;return}
+if(j.found){const x=j.report;vres.innerHTML=`<b style="color:#12a150">✓ Verified ChainRampart report ${esc(x.reportId)}</b><br>${esc(x.project)}${x.chain?' · '+esc(x.chain):''}${x.date?' · '+esc(x.date):''}${x.matched?`<br>Contract <span class="mono" style="overflow-wrap:anywhere">${esc(x.matched)}</span> is covered by this report`:''}<br>Findings: ${x.critical} critical, ${x.high} high, ${x.medium} medium, ${x.low} low${x.info?`, ${x.info} informational`:''}${x.summary?`<br>${esc(x.summary)}`:''}${x.commit?`<br>Commit <span class="mono">${esc(x.commit)}</span>`:''}${x.addresses&&x.addresses.length>1?`<br>${x.addresses.length} contracts covered by this report`:''}${x.pdfUrl?`<br><a href="${esc(x.pdfUrl)}" target="_blank" rel="noopener">Open the full report</a>`:''}`;return}
 }catch(e){}
 vres.innerHTML=`<b>No published report matches ${esc(v)}.</b> If a project shows a ChainRampart badge for this code, treat it as unverified and tell us at ${esc(S.contactEmail)}.`};
 $('vbtn').addEventListener('click',check);
@@ -517,9 +518,8 @@ else fmsg.textContent=(j.error||'Something went wrong.')+' You can also email '+
 }catch(x){fmsg.textContent='Could not send right now. Please email '+S.contactEmail+'.'}
 btn.disabled=!S.accepting;});
 apply();
-fetch('/api/settings').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.packages){S=j;apply()}}).catch(()=>{});
+fetch('/api/settings').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.packages){if(j.content)C=j.content;S=j;apply()}}).catch(()=>{});
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
