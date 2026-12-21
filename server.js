@@ -8,6 +8,8 @@ const crypto = require('node:crypto');
 const PORT = +process.env.PORT || 80;
 const DATA_DIR = process.env.DATA_DIR || '/data';
 const DB_FILE = path.join(DATA_DIR, 'db.json');
+const REPORT_DIR = path.join(DATA_DIR, 'reports');
+const MAX_PDF = 25 * 1024 * 1024;
 const PUB = path.join(__dirname, 'public');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
@@ -37,6 +39,7 @@ const DEFAULT_SETTINGS = {
 let db;
 function loadDb() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.mkdirSync(REPORT_DIR, { recursive: true });
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch { db = {}; }
   db.requests ||= []; db.reports ||= []; db.settings = { ...DEFAULT_SETTINGS, ...(db.settings || {}) };
   db.secret ||= crypto.randomBytes(32).toString('hex');
@@ -68,6 +71,14 @@ function readBody(req, limit = 64 * 1024) {
     let size = 0; const chunks = [];
     req.on('data', c => { size += c.length; if (size > limit) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { ok(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { bad(new Error('bad json')); } });
+    req.on('error', bad);
+  });
+}
+function readRaw(req, limit) {
+  return new Promise((ok, bad) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > limit) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => ok(Buffer.concat(chunks)));
     req.on('error', bad);
   });
 }
@@ -133,7 +144,7 @@ function cleanReport(b, old = {}) {
   return {
     reportId: str(b.reportId ?? old.reportId, 40).toUpperCase(), project: str(b.project ?? old.project, 160),
     chain: str(b.chain ?? old.chain, 60), commit: str(b.commit ?? old.commit, 80), address: str(b.address ?? old.address, 120).toLowerCase(),
-    date: str(b.date ?? old.date, 10), pdfUrl: /^https?:\/\//.test(str(b.pdfUrl ?? old.pdfUrl, 500)) ? str(b.pdfUrl ?? old.pdfUrl, 500) : '',
+    date: str(b.date ?? old.date, 10), pdfUrl: /^(https?:\/\/|\/reports\/[\w-]+\.pdf$)/.test(str(b.pdfUrl ?? old.pdfUrl, 500)) ? str(b.pdfUrl ?? old.pdfUrl, 500) : '',
     hash: str(b.hash ?? old.hash, 100), critical: n('critical'), high: n('high'), medium: n('medium'), low: n('low'),
     published: Boolean(b.published ?? old.published)
   };
@@ -199,6 +210,17 @@ async function api(req, res, url) {
   if (p === '/api/admin/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'Set-Cookie': 'cr_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
   if (!p.startsWith('/api/admin/')) return send(res, 404, { error: 'Not found' });
   if (!isAdmin(req)) return send(res, 401, { error: 'Login required', configured: Boolean(ADMIN_PASSWORD) });
+  if (p === '/api/admin/upload' && m === 'POST') {
+    if (!(req.headers['content-type'] || '').startsWith('application/pdf')) return send(res, 415, { error: 'PDF files only' });
+    const id = str(url.searchParams.get('id'), 40).toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9-]{2,39}$/.test(id)) return send(res, 400, { error: 'Fill in a valid Report ID first (for example CR-2026-0002).' });
+    const buf = await readRaw(req, MAX_PDF);
+    if (buf.length < 100 || buf.subarray(0, 5).toString('latin1') !== '%PDF-') return send(res, 400, { error: 'That file is not a PDF.' });
+    const tmp = path.join(REPORT_DIR, id + '.pdf.tmp');
+    fs.writeFileSync(tmp, buf); fs.renameSync(tmp, path.join(REPORT_DIR, id + '.pdf'));
+    const hash = crypto.createHash('sha256').update(buf).digest('hex');
+    return send(res, 201, { url: `/reports/${id}.pdf`, hash, bytes: buf.length });
+  }
   if (m !== 'GET' && !(req.headers['content-type'] || '').includes('application/json') && m !== 'DELETE') return send(res, 415, { error: 'JSON only' });
 
   if (p === '/api/admin/me') return send(res, 200, { ok: true, telegram: Boolean(TG_TOKEN && TG_CHAT) });
@@ -249,6 +271,14 @@ function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p === '/' ) p = '/index.html';
   if (p === '/admin' || p === '/admin/') p = '/admin.html';
+  const up = p.match(/^\/reports\/([A-Z0-9][A-Z0-9-]{2,39})\.pdf$/i);
+  if (up) {
+    const f = path.join(REPORT_DIR, up[1].toUpperCase() + '.pdf');
+    if (fs.existsSync(f)) return fs.readFile(f, (err, buf) => {
+      if (err) return send(res, 404, 'Not found');
+      res.writeHead(200, { ...SEC_HEADERS, 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="ChainRampart-${up[1].toUpperCase()}.pdf"`, 'Cache-Control': 'no-cache' }); res.end(buf);
+    });
+  }
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
   fs.readFile(file, (err, buf) => {
