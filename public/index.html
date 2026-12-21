@@ -400,7 +400,7 @@ textarea{min-height:120px;resize:vertical}
         <li><b>Telegram</b>@chainrampart</li>
       </ul>
     </div>
-    <form id="qform" novalidate>
+    <form id="qform" novalidate style="position:relative">
       <label>Name<input id="f-name" name="name" required></label>
       <label>Email<input id="f-email" name="email" type="email" required></label>
       <label>Project name<input id="f-proj" name="project"></label>
@@ -413,6 +413,7 @@ textarea{min-height:120px;resize:vertical}
       <label>Approx. lines of code<input id="f-loc" name="loc" inputmode="numeric" placeholder="e.g. 800"></label>
       <label class="full">Repo or contract link<input id="f-repo" name="repo" placeholder="https://github.com/… or 0x…"></label>
       <label class="full">Deadline and anything else<textarea id="f-msg" name="message"></textarea></label>
+      <input id="f-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <button class="btn full" type="submit">Send request</button>
       <p class="fmsg" id="fmsg" aria-live="polite"></p>
     </form>
@@ -463,35 +464,60 @@ document.getElementById('track').innerHTML=steps.map(s=>`<div class="step"><div 
 const eco=[['EVM','Solidity · Vyper',['Ethereum','Arbitrum','Base','BNB Chain','Polygon','Optimism','Avalanche']],['Solana','Rust · Anchor',['Programs','SPL tokens','Token-2022']],['Move','Sui Move · Aptos Move',['Sui','Aptos']]];
 document.getElementById('eco').innerHTML=eco.map(e=>`<div class="eco"><h3>${e[0]}</h3><div class="lang">${e[1]}</div><ul>${e[2].map(c=>`<li>${c}</li>`).join('')}</ul></div>`).join('');
 
-const pk=[['Token','For token launches and presales','$590','up to 300 lines','3–4 days',['Manual line-by-line review','Mint, tax, blacklist and owner-risk summary','One free fix review','Public report and verification ID'],false],['Standard','For staking, vesting, presale, NFT and small DeFi','$1,190','up to 800 lines','5–7 days',['Two-researcher manual review','Fuzzing and invariant tests','Walkthrough call on findings','Two fix reviews and public report'],true],['Protocol','For DEXs, lending, vaults and multi-contract systems','$2,990','up to 2,000 lines','10–14 days',['Senior research team','Architecture and economic attack review','Admin key, upgrade and oracle review','Unlimited fix reviews for 30 days'],false],['Enterprise','For bridges, L1/L2 and large codebases','Custom','2,000+ lines','Scoped per project',['Dedicated team and timeline','Threat modelling workshop','Formal test suite hand-off','Post-launch support'],false]];
-document.getElementById('pk').innerHTML=pk.map(p=>`<div class="p${p[6]?' hi':''}">${p[6]?'<span class="tag">Most chosen</span>':''}<h3>${p[0]}</h3><p class="for">${p[1]}</p><div class="price"><b>${p[2]}</b><span>${p[2]==='Custom'?'quote in 24 hours':'founding price'}</span></div><div class="meta"><span>${p[3]}</span><span>${p[4]}</span></div><ul>${p[5].map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${p[6]?'':' ghost'}" href="#contact">${p[2]==='Custom'?'Request a quote':'Book this audit'}</a></div>`).join('');
-const adds=[['Extra lines','$2.50 / line','Above your package limit'],['Express delivery','+40%','Report in about half the time'],['Solana or Move','+25%','Rust/Anchor, Sui and Aptos programs'],['Re-audit after changes','from $250','New commit, same codebase'],['Team KYC','$290 / member','Identity check and KYC badge']];
-document.getElementById('adds').innerHTML=adds.map(a=>`<div><b>${a[0]} <span>${a[1]}</span></b><p>${a[2]}</p></div>`).join('');
-const tiers=[[300,590,'Token','3–4 days'],[800,1190,'Standard','5–7 days'],[2000,2990,'Protocol','10–14 days']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
-const calc=()=>{const l=Math.max(1,+document.getElementById('e-loc').value||0),m=+document.getElementById('e-chain').value,r=document.getElementById('e-rush').checked,ep=document.getElementById('e-price'),en=document.getElementById('e-note');
-if(l>2600){ep.textContent='Custom quote';en.textContent='Enterprise scope · we reply within 24 hours';return}
-const t=tiers.find(x=>l<=x[0])||tiers[2];let v=t[1]+Math.max(0,l-t[0])*2.5;v*=m;if(r)v*=1.4;v=Math.ceil(v/10)*10;
-ep.textContent=fmt(v);en.textContent=`${t[2]} package · ${r?'express, about half of '+t[3]:'about '+t[3]}${m>1?' · Solana/Move rate':''}`};
-['e-loc','e-chain','e-rush'].forEach(i=>document.getElementById(i).addEventListener('input',calc));calc();
+let S={contactEmail:'hello@chainrampart.com',telegram:'chainrampart',accepting:true,foundingBanner:true,foundingSlots:25,
+packages:[{name:'Token',for:'For token launches and presales',price:590,loc:300,days:'3–4 days',featured:false,features:['Manual line-by-line review','Mint, tax, blacklist and owner-risk summary','One free fix review','Public report and verification ID']},{name:'Standard',for:'For staking, vesting, presale, NFT and small DeFi',price:1190,loc:800,days:'5–7 days',featured:true,features:['Two-researcher manual review','Fuzzing and invariant tests','Walkthrough call on findings','Two fix reviews and public report']},{name:'Protocol',for:'For DEXs, lending, vaults and multi-contract systems',price:2990,loc:2000,days:'10–14 days',featured:false,features:['Senior research team','Architecture and economic attack review','Admin key, upgrade and oracle review','Unlimited fix reviews for 30 days']},{name:'Enterprise',for:'For bridges, L1/L2 and large codebases',price:null,loc:null,days:'Scoped per project',featured:false,features:['Dedicated team and timeline','Threat modelling workshop','Formal test suite hand-off','Post-launch support']}],
+addons:{extraLine:2.5,rush:40,nonEvm:25,reaudit:250,kyc:290,kycEnabled:true}};
+const $=id=>document.getElementById(id);
+const calc=()=>{const tiers=S.packages.filter(p=>p.price!=null&&p.loc).sort((a,b)=>a.loc-b.loc);if(!tiers.length)return;
+const A=S.addons,l=Math.max(1,+$('e-loc').value||0),m=$('e-chain').value==='1'?1:1+A.nonEvm/100,r=$('e-rush').checked,ep=$('e-price'),en=$('e-note');
+const top=tiers[tiers.length-1];if(l>top.loc*1.3){ep.textContent='Custom quote';en.textContent='Large scope · we reply within 24 hours';return}
+const t=tiers.find(x=>l<=x.loc)||top;let v=t.price+Math.max(0,l-t.loc)*A.extraLine;v*=m;if(r)v*=1+A.rush/100;v=Math.ceil(v/10)*10;
+ep.textContent=fmt(v);en.textContent=`${t.name} package · ${r?'express, about half of '+t.days:'about '+t.days}${m>1?' · Solana/Move rate':''}`};
+function apply(){
+  const P=S.packages,A=S.addons;
+  $('pk').innerHTML=P.map(p=>{const custom=p.price==null;return `<div class="p${p.featured?' hi':''}">${p.featured?'<span class="tag">Most chosen</span>':''}<h3>${esc(p.name)}</h3><p class="for">${esc(p.for)}</p><div class="price"><b>${custom?'Custom':fmt(p.price)}</b><span>${custom?'quote in 24 hours':'founding price'}</span></div><div class="meta"><span>${p.loc?'up to '+p.loc.toLocaleString('en-US')+' lines':'large codebases'}</span><span>${esc(p.days)}</span></div><ul>${p.features.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="btn${p.featured?'':' ghost'}" href="#contact">${custom?'Request a quote':'Book this audit'}</a></div>`}).join('');
+  const adds=[['Extra lines',`$${A.extraLine} / line`,'Above your package limit'],['Express delivery',`+${A.rush}%`,'Report in about half the time'],['Solana or Move',`+${A.nonEvm}%`,'Rust/Anchor, Sui and Aptos programs'],['Re-audit after changes',`from ${fmt(A.reaudit)}`,'New commit, same codebase']];
+  if(A.kycEnabled)adds.push(['Team KYC',`${fmt(A.kyc)} / member`,'Identity check and KYC badge']);
+  $('adds').innerHTML=adds.map(a=>`<div><b>${a[0]} <span>${esc(a[1])}</span></b><p>${a[2]}</p></div>`).join('');
+  $('e-chain').options[1].value=String(1+A.nonEvm/100);calc();
+  const pl=P.filter(p=>p.price!=null&&p.loc);const fq=document.querySelector('#faqs details:nth-child(2) p');
+  if(fq&&pl.length)fq.textContent='Packages are priced by lines of code you deploy: '+pl.map(p=>`${p.name} up to ${p.loc.toLocaleString('en-US')} lines for ${fmt(p.price)}`).join(', ')+'. Heavy math, external integrations or a rush deadline can change the quote, and you confirm the final number before we start.';
+  document.querySelectorAll('.ways li')[0].lastChild.textContent=S.contactEmail;
+  document.querySelectorAll('.ways li')[1].lastChild.textContent='@'+S.telegram;
+  $('founding').style.display=S.foundingBanner?'':'none';
+  const lead=document.querySelector('#packages .lead');if(lead)lead.textContent=`Every package is a manual review with fix verification and a public report. Founding-client prices apply to our first ${S.foundingSlots} projects; you get a fixed quote before any work starts.`;
+  if(!S.accepting){$('qform').querySelector('button[type=submit]').disabled=true;$('fmsg').textContent=`We are fully booked right now. Email ${S.contactEmail} to join the waitlist.`}
+}
+['e-loc','e-chain','e-rush'].forEach(i=>$(i).addEventListener('input',calc));
 
 const faqs=[['Does an audit guarantee my contract cannot be hacked?','No auditor can promise that. An audit sharply reduces risk by finding the issues a skilled attacker would look for, and the fix review confirms they are closed. We recommend a bug bounty and monitoring after launch too.'],['How is the price set?','Packages are priced by lines of code you deploy: Token up to 300 lines for $590, Standard up to 800 lines for $1,190 and Protocol up to 2,000 lines for $2,990. Heavy math, external integrations or a rush deadline can change the quote, and you confirm the final number before we start.'],['Will the report be public?','Yes, once you approve it. Findings stay private until fixes are deployed, then the final report is published with its ID and commit hash.'],['What do you need from us?','Repository access or verified contract addresses, the commit to audit, any docs or specs, and a contact who can answer questions during the review.'],['Can you audit a contract that is already deployed?','Yes. We review the verified on-chain code and flag anything that needs an upgrade or migration.'],['Do you list or promote tokens?','No. We review code and report what we find. An audit is not an endorsement or investment advice.']];
 document.getElementById('faqs').innerHTML=faqs.map((f,i)=>`<details${i?'':' open'}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 
-const rid=document.getElementById('rid'),vres=document.getElementById('vres');
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const check=()=>{const v=rid.value.trim();if(!v){vres.textContent='Enter a report ID or a contract address.';return}
-vres.innerHTML=`<b>No published report matches ${esc(v)}.</b> If a project shows a ChainRampart badge for this code, treat it as unverified and tell us at hello@chainrampart.com.`};
-document.getElementById('vbtn').addEventListener('click',check);
+const rid=$('rid'),vres=$('vres');
+const check=async()=>{const v=rid.value.trim();if(!v){vres.textContent='Enter a report ID or a contract address.';return}
+vres.textContent='Checking…';
+try{const r=await fetch('/api/verify?q='+encodeURIComponent(v));const j=await r.json();
+if(j.found){const x=j.report;vres.innerHTML=`<b style="color:#12a150">✓ Verified ChainRampart report ${esc(x.reportId)}</b><br>${esc(x.project)}${x.chain?' · '+esc(x.chain):''}${x.date?' · '+esc(x.date):''}<br>Findings: ${x.critical} critical, ${x.high} high, ${x.medium} medium, ${x.low} low${x.commit?`<br>Commit <span class="mono">${esc(x.commit)}</span>`:''}${x.pdfUrl?`<br><a href="${esc(x.pdfUrl)}" target="_blank" rel="noopener">Open the full report</a>`:''}`;return}
+}catch(e){}
+vres.innerHTML=`<b>No published report matches ${esc(v)}.</b> If a project shows a ChainRampart badge for this code, treat it as unverified and tell us at ${esc(S.contactEmail)}.`};
+$('vbtn').addEventListener('click',check);
 rid.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
 
-const form=document.getElementById('qform'),fmsg=document.getElementById('fmsg');
-form.addEventListener('submit',e=>{e.preventDefault();
-const g=id=>document.getElementById(id).value.trim();
+const form=$('qform'),fmsg=$('fmsg');
+form.addEventListener('submit',async e=>{e.preventDefault();
+const g=id=>$(id).value.trim();
 if(!g('f-name')||!/^\S+@\S+\.\S+$/.test(g('f-email'))){fmsg.textContent='Please add your name and a valid email.';return}
-const body=['Name: '+g('f-name'),'Email: '+g('f-email'),'Project: '+g('f-proj'),'Chain: '+g('f-chain'),'Service: '+g('f-svc'),'Lines of code: '+g('f-loc'),'Repo: '+g('f-repo'),'','Message:',g('f-msg')].join('\n');
-location.href='mailto:hello@chainrampart.com?subject='+encodeURIComponent('Audit request: '+(g('f-proj')||g('f-name')))+'&body='+encodeURIComponent(body);
-fmsg.textContent='Your email app should open with the request filled in. If it does not, write to hello@chainrampart.com.';});
+const btn=form.querySelector('button[type=submit]');btn.disabled=true;fmsg.textContent='Sending…';
+try{const r=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g('f-name'),email:g('f-email'),project:g('f-proj'),chain:g('f-chain'),service:g('f-svc'),loc:g('f-loc'),repo:g('f-repo'),message:g('f-msg'),website:g('f-web')})});
+const j=await r.json().catch(()=>({}));
+if(r.ok){form.reset();fmsg.textContent='Thank you! Your request is in. We will reply within 24 hours with scope, timeline and a fixed price.';}
+else fmsg.textContent=(j.error||'Something went wrong.')+' You can also email '+S.contactEmail+'.';
+}catch(x){fmsg.textContent='Could not send right now. Please email '+S.contactEmail+'.'}
+btn.disabled=!S.accepting;});
+apply();
+fetch('/api/settings').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.packages){S=j;apply()}}).catch(()=>{});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
