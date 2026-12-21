@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChainRampart</title>
-<meta name="claude:search" content="Website for ChainRampart, a smart contract and crypto token security audit firm. Visitors read about audit services, the review process, supported chains and packages, check a report ID and request an audit through a form. Bright white-and-blue blockchain look with an illustrated fortress wall built from code blocks under a sky of linked chain blocks, one cracked block flagged in red.">
+<meta name="claude:search" content="Website for ChainRampart, a smart contract and crypto token security audit firm. Visitors compare priced audit packages, estimate a price from lines of code, read about audit services, the review process, supported chains and packages, check a report ID and request an audit through a form. Bright white-and-blue blockchain look with an illustrated fortress wall built from code blocks under a sky of linked chain blocks, one cracked block flagged in red.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2.5 57.5 17.2v29.6L32 61.5 6.5 46.8V17.2Z' fill='%232563ff'/%3E%3Cg fill='%23fff'%3E%3Crect x='14' y='19' width='9' height='9' rx='2'/%3E%3Crect x='27.5' y='19' width='9' height='9' rx='2'/%3E%3Crect x='41' y='19' width='9' height='9' rx='2'/%3E%3Cpath d='M14 31h36v15a2 2 0 0 1-2 2H37v-7a5 5 0 0 0-10 0v7H16a2 2 0 0 1-2-2Z'/%3E%3C/g%3E%3Ccircle cx='32' cy='36' r='2.4' fill='%23ff4d2e'/%3E%3C/svg%3E">
 <meta name="description" content="ChainRampart audits smart contracts and crypto tokens on EVM chains, Solana and Move. Manual line-by-line review, fix verification and a public report for every audit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -263,8 +263,8 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 
 <style>
 #packages{background:var(--bg2)}
-.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;margin-top:40px}
-.p{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:40px}
+.p{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .p.hi{border-color:var(--blue);box-shadow:0 24px 50px -30px #2563ff88}
 .p h3{font-size:24px;font-weight:800}
 .p .for{color:var(--mute)}
@@ -273,12 +273,38 @@ nav .btn{min-height:42px;padding:0 16px;font-size:15px}
 .p li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}
 .p li::before{content:"";width:12px;height:12px;margin-top:6px;background:var(--blue);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .p .btn{margin-top:auto}
+.p .tag{align-self:flex-start;font-size:13px;font-weight:600;color:#fff;background:var(--blue);border-radius:20px;padding:3px 11px}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.price b{font:800 40px/1 Archivo,sans-serif;letter-spacing:-.02em}.price span{color:var(--mute);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}.meta span{font-size:13.5px;font-weight:600;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.est{margin-top:28px;background:var(--card);border:2px solid var(--blue);border-radius:16px;padding:clamp(20px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
+.est label{display:grid;gap:6px;font-weight:600;font-size:15px}.est .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.eout{background:var(--bg2);border-radius:12px;padding:18px 20px}.eout b{display:block;font:800 34px/1.1 Archivo,sans-serif;color:var(--blue)}.eout p{color:var(--mute);font-size:15px;margin-top:6px}
+.adds{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.adds div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.adds b{display:block;font-size:15px}.adds span{color:var(--blue);font-weight:700}.adds p{color:var(--mute);font-size:14px;margin-top:2px}
+.terms{margin-top:18px;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.est{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="packages">
   <div class="in">
-    <h2>Pick a scope, get a fixed quote</h2>
-    <p class="lead">Price depends on lines of code, complexity and deadline. Send your repository and you get a fixed quote within 24 hours, no hourly surprises.</p>
+    <h2>Clear prices, priced for launch teams</h2>
+    <p class="lead">Every package is a manual review with fix verification and a public report. Founding-client prices apply to our first 25 projects; you get a fixed quote before any work starts.</p>
     <div class="pk" id="pk"></div>
+    <div class="est">
+      <div>
+        <h3 style="font-size:24px">Estimate your audit</h3>
+        <p class="lead" style="font-size:15px;margin-top:8px">Count only the contracts you deploy, not tests or libraries like OpenZeppelin.</p>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="row">
+          <label>Lines of code<input id="e-loc" type="number" min="1" inputmode="numeric" value="450"></label>
+          <label>Chain<select id="e-chain"><option value="1">EVM (Ethereum, BNB, Arbitrum, Base…)</option><option value="1.25">Solana / Move</option></select></label>
+        </div>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="e-rush" type="checkbox" style="width:20px;min-height:20px"> Express delivery (half the time)</label>
+        <div class="eout" aria-live="polite"><b id="e-price">$1,190</b><p id="e-note">Standard package · about 5–7 days</p></div>
+      </div>
+    </div>
+    <div class="adds" id="adds"></div>
+    <p class="terms">50% to start, 50% when the final report is delivered. Prices in USD. Final quote may change if the code is unusually complex; you always confirm it before work starts.</p>
   </div>
 </section>
 
@@ -437,10 +463,19 @@ document.getElementById('track').innerHTML=steps.map(s=>`<div class="step"><div 
 const eco=[['EVM','Solidity · Vyper',['Ethereum','Arbitrum','Base','BNB Chain','Polygon','Optimism','Avalanche']],['Solana','Rust · Anchor',['Programs','SPL tokens','Token-2022']],['Move','Sui Move · Aptos Move',['Sui','Aptos']]];
 document.getElementById('eco').innerHTML=eco.map(e=>`<div class="eco"><h3>${e[0]}</h3><div class="lang">${e[1]}</div><ul>${e[2].map(c=>`<li>${c}</li>`).join('')}</ul></div>`).join('');
 
-const pk=[['Token','For token launches and presales','About 3–5 days',['Full review of the token contract','Ownership, tax and mint risk summary','Fix review and public report','Verification ID for your site'],false],['Standard','For DeFi apps, staking, vesting and NFTs','About 1–2 weeks',['Two-researcher manual review','Fuzzing and invariant tests','Walkthrough call on findings','Fix review and public report'],true],['Protocol','For lending, DEXs, bridges and L2 systems','Scoped per project',['Dedicated research team','Architecture and economic review','Admin key and upgrade review','Ongoing support after launch'],false]];
-document.getElementById('pk').innerHTML=pk.map(p=>`<div class="p${p[4]?' hi':''}"><h3>${p[0]}</h3><p class="for">${p[1]}</p><div class="t">${p[2]}</div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${p[4]?'':' ghost'}" href="#contact">Get a fixed quote</a></div>`).join('');
+const pk=[['Token','For token launches and presales','$590','up to 300 lines','3–4 days',['Manual line-by-line review','Mint, tax, blacklist and owner-risk summary','One free fix review','Public report and verification ID'],false],['Standard','For staking, vesting, presale, NFT and small DeFi','$1,190','up to 800 lines','5–7 days',['Two-researcher manual review','Fuzzing and invariant tests','Walkthrough call on findings','Two fix reviews and public report'],true],['Protocol','For DEXs, lending, vaults and multi-contract systems','$2,990','up to 2,000 lines','10–14 days',['Senior research team','Architecture and economic attack review','Admin key, upgrade and oracle review','Unlimited fix reviews for 30 days'],false],['Enterprise','For bridges, L1/L2 and large codebases','Custom','2,000+ lines','Scoped per project',['Dedicated team and timeline','Threat modelling workshop','Formal test suite hand-off','Post-launch support'],false]];
+document.getElementById('pk').innerHTML=pk.map(p=>`<div class="p${p[6]?' hi':''}">${p[6]?'<span class="tag">Most chosen</span>':''}<h3>${p[0]}</h3><p class="for">${p[1]}</p><div class="price"><b>${p[2]}</b><span>${p[2]==='Custom'?'quote in 24 hours':'founding price'}</span></div><div class="meta"><span>${p[3]}</span><span>${p[4]}</span></div><ul>${p[5].map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${p[6]?'':' ghost'}" href="#contact">${p[2]==='Custom'?'Request a quote':'Book this audit'}</a></div>`).join('');
+const adds=[['Extra lines','$2.50 / line','Above your package limit'],['Express delivery','+40%','Report in about half the time'],['Solana or Move','+25%','Rust/Anchor, Sui and Aptos programs'],['Re-audit after changes','from $250','New commit, same codebase'],['Team KYC','$290 / member','Identity check and KYC badge']];
+document.getElementById('adds').innerHTML=adds.map(a=>`<div><b>${a[0]} <span>${a[1]}</span></b><p>${a[2]}</p></div>`).join('');
+const tiers=[[300,590,'Token','3–4 days'],[800,1190,'Standard','5–7 days'],[2000,2990,'Protocol','10–14 days']];
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const calc=()=>{const l=Math.max(1,+document.getElementById('e-loc').value||0),m=+document.getElementById('e-chain').value,r=document.getElementById('e-rush').checked,ep=document.getElementById('e-price'),en=document.getElementById('e-note');
+if(l>2600){ep.textContent='Custom quote';en.textContent='Enterprise scope · we reply within 24 hours';return}
+const t=tiers.find(x=>l<=x[0])||tiers[2];let v=t[1]+Math.max(0,l-t[0])*2.5;v*=m;if(r)v*=1.4;v=Math.ceil(v/10)*10;
+ep.textContent=fmt(v);en.textContent=`${t[2]} package · ${r?'express, about half of '+t[3]:'about '+t[3]}${m>1?' · Solana/Move rate':''}`};
+['e-loc','e-chain','e-rush'].forEach(i=>document.getElementById(i).addEventListener('input',calc));calc();
 
-const faqs=[['Does an audit guarantee my contract cannot be hacked?','No auditor can promise that. An audit sharply reduces risk by finding the issues a skilled attacker would look for, and the fix review confirms they are closed. We recommend a bug bounty and monitoring after launch too.'],['How is the price set?','By lines of code, complexity, external integrations and your deadline. You get one fixed number before any work starts.'],['Will the report be public?','Yes, once you approve it. Findings stay private until fixes are deployed, then the final report is published with its ID and commit hash.'],['What do you need from us?','Repository access or verified contract addresses, the commit to audit, any docs or specs, and a contact who can answer questions during the review.'],['Can you audit a contract that is already deployed?','Yes. We review the verified on-chain code and flag anything that needs an upgrade or migration.'],['Do you list or promote tokens?','No. We review code and report what we find. An audit is not an endorsement or investment advice.']];
+const faqs=[['Does an audit guarantee my contract cannot be hacked?','No auditor can promise that. An audit sharply reduces risk by finding the issues a skilled attacker would look for, and the fix review confirms they are closed. We recommend a bug bounty and monitoring after launch too.'],['How is the price set?','Packages are priced by lines of code you deploy: Token up to 300 lines for $590, Standard up to 800 lines for $1,190 and Protocol up to 2,000 lines for $2,990. Heavy math, external integrations or a rush deadline can change the quote, and you confirm the final number before we start.'],['Will the report be public?','Yes, once you approve it. Findings stay private until fixes are deployed, then the final report is published with its ID and commit hash.'],['What do you need from us?','Repository access or verified contract addresses, the commit to audit, any docs or specs, and a contact who can answer questions during the review.'],['Can you audit a contract that is already deployed?','Yes. We review the verified on-chain code and flag anything that needs an upgrade or migration.'],['Do you list or promote tokens?','No. We review code and report what we find. An audit is not an endorsement or investment advice.']];
 document.getElementById('faqs').innerHTML=faqs.map((f,i)=>`<details${i?'':' open'}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 
 const rid=document.getElementById('rid'),vres=document.getElementById('vres');
